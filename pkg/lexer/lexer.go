@@ -158,8 +158,8 @@ func (l *Lexer) NextToken() (Token, error) {
 			l.allowEquals = false
 			return l.emit(TokenNewline, "\n"), nil
 
-		case r == ' ' || r == '\t' || r == '\r':
-			for l.peek() == ' ' || l.peek() == '\t' || l.peek() == '\r' {
+		case isHorizontalSpace(r):
+			for isHorizontalSpace(l.peek()) {
 				l.next()
 			}
 			continue
@@ -186,26 +186,27 @@ func (l *Lexer) NextToken() (Token, error) {
 			return l.scanArgument()
 
 		default:
-			for l.peek() != eof && l.peek() != '\n' && l.peek() != ' ' && l.peek() != '\t' && l.peek() != '\r' && l.peek() != '=' {
-				l.next()
-			}
-			word := l.slice()
-			// In valid UTF-8 we always advance at least one rune in the loop above, so word != "".
-
-			atStart := l.atLineStart
-			l.atLineStart = false
-			l.allowEquals = true
-
-			if atStart {
-				lower := strings.ToLower(word)
-				if _, ok := blockKeywords[lower]; ok {
-					return l.emit(TokenKeyword, word), nil
-				}
-				return l.emit(TokenIdent, word), nil
-			}
-			return l.emit(TokenValue, word), nil
+			return l.scanDirective(), nil
 		}
 	}
+}
+
+func isHorizontalSpace(r rune) bool {
+	return r == ' ' || r == '\t' || r == '\r'
+}
+
+// scanDirective reads the first unquoted word on a line.
+func (l *Lexer) scanDirective() Token {
+	for r := l.peek(); r != eof && r != '\n' && !isHorizontalSpace(r) && r != '='; r = l.peek() {
+		l.next()
+	}
+	word := l.slice()
+	l.atLineStart = false
+	l.allowEquals = true
+	if _, ok := blockKeywords[strings.ToLower(word)]; ok {
+		return l.emit(TokenKeyword, word)
+	}
+	return l.emit(TokenIdent, word)
 }
 
 func (l *Lexer) scanArgument() (Token, error) {
@@ -215,18 +216,11 @@ func (l *Lexer) scanArgument() (Token, error) {
 	l.allowEquals = false
 	for {
 		r := l.peek()
-		if r == eof || quote == 0 && (r == '\n' || r == ' ' || r == '\t' || r == '\r') {
+		if r == eof || quote == 0 && (r == '\n' || isHorizontalSpace(r)) {
 			break
 		}
 		if r == '\\' {
-			l.next()
-			next := l.peek()
-			if next == '\\' || next == '\'' || next == '"' || quote == 0 && next == ' ' {
-				l.next()
-				value.WriteRune(next)
-			} else {
-				value.WriteRune('\\')
-			}
+			value.WriteRune(l.scanEscape(quote))
 			continue
 		}
 		if r == '\'' || r == '"' {
@@ -253,6 +247,16 @@ func (l *Lexer) scanArgument() (Token, error) {
 		kind = TokenQuoted
 	}
 	return l.emit(kind, value.String()), nil
+}
+
+func (l *Lexer) scanEscape(quote rune) rune {
+	l.next()
+	next := l.peek()
+	if next == '\\' || next == '\'' || next == '"' || quote == 0 && next == ' ' {
+		l.next()
+		return next
+	}
+	return '\\'
 }
 
 // Lex returns all tokens from input. Stops on first error (e.g. unclosed quote).
