@@ -8,7 +8,7 @@
 | Passed | 253 |
 | Failed | 0 |
 | Skipped | 0 |
-| Coverage | 91.62% |
+| Coverage | 91.64% |
 | Threshold | 85.00% |
 
 ### Packages
@@ -22,4 +22,4 @@
 | internal/fn | pass | 53 | 0 | 94.89% |
 | internal/parser | pass | 57 | 0 | 90.03% |
 | pkg/lexer | pass | 32 | 0 | 99.08% |
-| pkg/sshconfig | pass | 83 | 0 | 91.30% |
+| pkg/sshconfig | pass | 83 | 0 | 91.33% |
