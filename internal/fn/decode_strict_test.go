@@ -11,7 +11,7 @@ func TestGetYamlDataStrictRejectsUnknownAndDuplicateFields(t *testing.T) {
 	tests := map[string]string{
 		"unknown group field":        "group work:\n  Prefx: work-\n",
 		"unknown merged group field": "group work:\n  <<: &defaults\n    Prefx: work-\n  Prefix: safe-\n",
-		"unknown host field":         "group work:\n  Hosts:\n    example:\n      Nmae: example\n",
+		"unknown host field":         "group work:\n  Hosts:\n    example:\n      UnknownHostField: example\n",
 		"duplicate field":            "group work:\n  Prefix: one\n  Prefix: two\n",
 	}
 	for name, input := range tests {
