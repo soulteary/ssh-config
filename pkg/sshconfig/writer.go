@@ -85,22 +85,9 @@ func saveAtomic(path string, data []byte, options SaveOptions, operations atomic
 	if path == "" {
 		return fmt.Errorf("sshconfig: destination path is empty")
 	}
-	mode := options.Mode.Perm()
-	if mode == 0 {
-		mode = 0600
-	}
-	if info, err := operations.lstat(path); err == nil {
-		if info.Mode()&os.ModeSymlink != 0 {
-			return fmt.Errorf("sshconfig: refusing symbolic-link destination %s", path)
-		}
-		if !info.Mode().IsRegular() {
-			return fmt.Errorf("sshconfig: destination %s is not a regular file", path)
-		}
-		if options.PreserveMode {
-			mode = info.Mode().Perm()
-		}
-	} else if !os.IsNotExist(err) {
-		return fmt.Errorf("sshconfig: inspect destination %s: %w", path, err)
+	mode, err := destinationMode(path, options, operations.lstat)
+	if err != nil {
+		return err
 	}
 
 	directory := filepath.Dir(path)
@@ -137,4 +124,25 @@ func saveAtomic(path string, data []byte, options SaveOptions, operations atomic
 		return fmt.Errorf("sshconfig: sync destination directory %s: %w", directory, err)
 	}
 	return nil
+}
+
+func destinationMode(path string, options SaveOptions, lstat func(string) (os.FileInfo, error)) (os.FileMode, error) {
+	mode := options.Mode.Perm()
+	if mode == 0 {
+		mode = 0600
+	}
+	if info, err := lstat(path); err == nil {
+		if info.Mode()&os.ModeSymlink != 0 {
+			return 0, fmt.Errorf("sshconfig: refusing symbolic-link destination %s", path)
+		}
+		if !info.Mode().IsRegular() {
+			return 0, fmt.Errorf("sshconfig: destination %s is not a regular file", path)
+		}
+		if options.PreserveMode {
+			mode = info.Mode().Perm()
+		}
+	} else if !os.IsNotExist(err) {
+		return 0, fmt.Errorf("sshconfig: inspect destination %s: %w", path, err)
+	}
+	return mode, nil
 }
