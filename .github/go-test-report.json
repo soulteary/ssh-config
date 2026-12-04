@@ -8,8 +8,8 @@
   },
   "coverage": {
     "covered_statements": 2016,
-    "total_statements": 2200,
-    "percentage": 91.64,
+    "total_statements": 2199,
+    "percentage": 91.68,
     "threshold": 85
   },
   "packages": [
@@ -60,7 +60,7 @@
       "status": "pass",
       "tests": 32,
       "failed": 0,
-      "coverage": 99.08
+      "coverage": 100
     },
     {
       "name": "pkg/sshconfig",
