@@ -165,7 +165,7 @@ func readSSHConfigs(sshPath string, configPathsOnly bool) (*SSHConfig, error) {
 		Configs: make(map[string]*ConfigFile),
 	}
 
-	info, err := os.Stat(sshPath)
+	info, err := stat(sshPath)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get path object info: %v", err)
 	}

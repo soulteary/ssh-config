@@ -17,8 +17,6 @@
 package parser_test
 
 import (
-	"os"
-	"path"
 	"reflect"
 	"strings"
 	"testing"
@@ -28,15 +26,7 @@ import (
 )
 
 func TestGroupSSHConfigFromString(t *testing.T) {
-	pwd, err := os.Getwd()
-	if err != nil {
-		t.Errorf("GroupSSHConfigFromString() error = %v", err)
-	}
-
-	buf, err := os.ReadFile(path.Join(pwd, "../../testdata/parser-ssh-group.cfg"))
-	if err != nil {
-		t.Errorf("GroupSSHConfigFromString() error = %v", err)
-	}
+	buf := readFixture(t, "parser-ssh-group.cfg")
 
 	actual, err := Parser.GroupSSHConfigFromString(string(buf))
 	if err != nil {
@@ -463,15 +453,7 @@ Host example2
 }
 
 func TestGroupSSHConfigFromString_NilConfig(t *testing.T) {
-	pwd, err := os.Getwd()
-	if err != nil {
-		t.Errorf("TestGroupSSHConfigFromString_NilConfig() error = %v", err)
-	}
-
-	buf, err := os.ReadFile(path.Join(pwd, "../../testdata/error-test-no-hosts.cfg"))
-	if err != nil {
-		t.Errorf("TestGroupSSHConfigFromString_NilConfig() error = %v", err)
-	}
+	buf := readFixture(t, "error-test-no-hosts.cfg")
 
 	actual, err := Parser.GroupSSHConfigFromString(string(buf))
 	if err != nil {
@@ -483,15 +465,7 @@ func TestGroupSSHConfigFromString_NilConfig(t *testing.T) {
 }
 
 func TestGroupSSHConfigFromString_OnlyInclude(t *testing.T) {
-	pwd, err := os.Getwd()
-	if err != nil {
-		t.Errorf("TestGroupSSHConfigFromString_OnlyInclude() error = %v", err)
-	}
-
-	buf, err := os.ReadFile(path.Join(pwd, "../../testdata/error-test-only-include.cfg"))
-	if err != nil {
-		t.Errorf("TestGroupSSHConfigFromString_OnlyInclude() error = %v", err)
-	}
+	buf := readFixture(t, "error-test-only-include.cfg")
 
 	actual, err := Parser.GroupSSHConfigFromString(string(buf))
 	if err != nil {

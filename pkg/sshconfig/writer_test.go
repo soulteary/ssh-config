@@ -160,6 +160,10 @@ func TestSaveAtomic(t *testing.T) {
 	if err := os.WriteFile(path, []byte("old"), 0640); err != nil {
 		t.Fatal(err)
 	}
+	before, err := os.Stat(path)
+	if err != nil {
+		t.Fatal(err)
+	}
 	doc, _ := Parse([]byte("Host example\n"))
 	if err := doc.Save(path, SaveOptions{PreserveMode: true}); err != nil {
 		t.Fatalf("Save() error = %v", err)
@@ -175,8 +179,8 @@ func TestSaveAtomic(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if gotMode := info.Mode().Perm(); gotMode != 0640 {
-		t.Fatalf("saved mode = %o, want 640", gotMode)
+	if got, want := info.Mode().Perm(), before.Mode().Perm(); got != want {
+		t.Fatalf("saved mode = %o, want %o", got, want)
 	}
 	matches, err := filepath.Glob(filepath.Join(directory, ".config.tmp-*"))
 	if err != nil || len(matches) != 0 {

@@ -17,8 +17,6 @@
 package parser_test
 
 import (
-	"os"
-	"path"
 	"reflect"
 	"strings"
 	"testing"
@@ -279,15 +277,7 @@ global:
 		t.Errorf("Global config not correctly parsed. Expected %v, got %v", expected2, result2)
 	}
 
-	pwd, err := os.Getwd()
-	if err != nil {
-		t.Errorf("TestGroupYAMLConfig() error = %v", err)
-	}
-
-	buf, err := os.ReadFile(path.Join(pwd, "../../testdata/parser-yaml-group.yaml"))
-	if err != nil {
-		t.Errorf("TestGroupYAMLConfig() error = %v", err)
-	}
+	buf := readFixture(t, "parser-yaml-group.yaml")
 
 	// Test case 3: Global config and groups
 	input3 := string(buf)
@@ -355,15 +345,7 @@ global:
 }
 
 func TestGroupYAMLConfigWithGroupPrefix(t *testing.T) {
-	pwd, err := os.Getwd()
-	if err != nil {
-		t.Errorf("TestGroupYAMLConfigWithGroupPrefix() error = %v", err)
-	}
-
-	buf, err := os.ReadFile(path.Join(pwd, "../../testdata/parser-yaml-with-group-prefix.yaml"))
-	if err != nil {
-		t.Errorf("TestGroupYAMLConfigWithGroupPrefix() error = %v", err)
-	}
+	buf := readFixture(t, "parser-yaml-with-group-prefix.yaml")
 
 	input := string(buf)
 	expected := []Define.HostConfig{
@@ -436,15 +418,7 @@ func TestGroupYAMLConfigWithGroupPrefix(t *testing.T) {
 }
 
 func TestYAMLConfigWithDefault(t *testing.T) {
-	pwd, err := os.Getwd()
-	if err != nil {
-		t.Errorf("TestYAMLConfigWithDefault() error = %v", err)
-	}
-
-	buf, err := os.ReadFile(path.Join(pwd, "../../testdata/parser-yaml-with-default.yaml"))
-	if err != nil {
-		t.Errorf("TestYAMLConfigWithDefault() error = %v", err)
-	}
+	buf := readFixture(t, "parser-yaml-with-default.yaml")
 
 	input := string(buf)
 	expected := []Define.HostConfig{
@@ -517,15 +491,7 @@ func TestYAMLConfigWithDefault(t *testing.T) {
 }
 
 func TestYAMLConfigWithGroupCommon(t *testing.T) {
-	pwd, err := os.Getwd()
-	if err != nil {
-		t.Errorf("TestYAMLConfigWithGroupCommon() error = %v", err)
-	}
-
-	buf, err := os.ReadFile(path.Join(pwd, "../../testdata/parser-yaml-with-group-common.yaml"))
-	if err != nil {
-		t.Errorf("TestYAMLConfigWithGroupCommon() error = %v", err)
-	}
+	buf := readFixture(t, "parser-yaml-with-group-common.yaml")
 
 	input := string(buf)
 	expected := []Define.HostConfig{

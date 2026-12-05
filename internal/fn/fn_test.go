@@ -21,9 +21,9 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"path"
 	"path/filepath"
 	"reflect"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -369,14 +369,9 @@ Group server:
 }
 
 func TestGetYamlData(t *testing.T) {
-	pwd, err := os.Getwd()
+	buf, err := os.ReadFile(filepath.Join("..", "..", "testdata", "parser-yaml-group.yaml"))
 	if err != nil {
-		t.Errorf("TestGetYamlData() error = %v", err)
-	}
-
-	buf, err := os.ReadFile(path.Join(pwd, "../../testdata/parser-yaml-group.yaml"))
-	if err != nil {
-		t.Errorf("TestGetYamlData() error = %v", err)
+		t.Fatal(err)
 	}
 
 	tests := []struct {
@@ -469,6 +464,13 @@ age: thirty
 	}
 }
 
+func requireUnixModeBits(t *testing.T) {
+	t.Helper()
+	if runtime.GOOS == "windows" {
+		t.Skip("Windows chmod only changes the read-only attribute")
+	}
+}
+
 func TestGetPathContent(t *testing.T) {
 	tempDir, err := os.MkdirTemp("", "test")
 	if err != nil {
@@ -556,24 +558,17 @@ func TestGetPathContent(t *testing.T) {
 		t.Error("Expected error for no valid SSH config found in, got nil", err)
 	}
 
-	unreadableFile2 := filepath.Join(tempDir, "unreadable_single.txt")
-	err = os.WriteFile(unreadableFile2, []byte("Unreadable content"), 0644)
-	if err != nil {
-		t.Fatalf("Failed to create unreadable single file: %v", err)
-	}
-
-	err = os.Chmod(unreadableFile2, 0000)
-	if err != nil {
-		t.Fatalf("Failed to change file permissions: %v", err)
-	}
-	defer os.Chmod(unreadableFile2, 0644)
-
-	_, err = Fn.GetPathContent(unreadableFile2)
-	if err == nil {
-		t.Error("Expected error for unreadable single file, got nil")
-	} else if !strings.Contains(err.Error(), "no valid SSH config found in") {
-		t.Errorf("Expected error message to contain 'no valid SSH config found in', got: %v", err)
-	}
+	t.Run("unreadable single file", func(t *testing.T) {
+		requireUnixModeBits(t)
+		path := filepath.Join(t.TempDir(), "unreadable.txt")
+		if err := os.WriteFile(path, []byte("Host example"), 0000); err != nil {
+			t.Fatal(err)
+		}
+		_, err := Fn.GetPathContent(path)
+		if err == nil || !strings.Contains(err.Error(), "no valid SSH config found in") {
+			t.Fatalf("GetPathContent() error = %v, want no valid SSH config", err)
+		}
+	})
 
 	dirWithCorruptFile := filepath.Join(tempDir, "dir_with_corrupt")
 	err = os.Mkdir(dirWithCorruptFile, 0755)
@@ -644,8 +639,7 @@ func TestGetPathContentSkipsIncludeOnlyEntry(t *testing.T) {
 }
 
 func TestSave(t *testing.T) {
-	testDir := filepath.Join(os.TempDir(), "test_save")
-	defer os.RemoveAll(testDir)
+	testDir := t.TempDir()
 
 	t.Run("successful save", func(t *testing.T) {
 		dest := filepath.Join(testDir, "subdir", "test.txt")
@@ -665,7 +659,26 @@ func TestSave(t *testing.T) {
 		}
 	})
 
+	t.Run("parent is a regular file", func(t *testing.T) {
+		parent := filepath.Join(testDir, "file")
+		if err := os.WriteFile(parent, nil, 0600); err != nil {
+			t.Fatal(err)
+		}
+		err := Fn.Save(filepath.Join(parent, "output"), nil)
+		if err == nil || !strings.Contains(err.Error(), "can not create destination directory") {
+			t.Fatalf("Save() error = %v, want a directory creation error", err)
+		}
+	})
+
+	t.Run("destination is a directory", func(t *testing.T) {
+		err := Fn.Save(testDir, nil)
+		if err == nil || !strings.Contains(err.Error(), "can not write to destination file") {
+			t.Fatalf("Save() error = %v, want a write error", err)
+		}
+	})
+
 	t.Run("fail to create directory", func(t *testing.T) {
+		requireUnixModeBits(t)
 		readOnlyDir := filepath.Join(testDir, "readonly")
 		err := os.MkdirAll(readOnlyDir, 0500)
 		if err != nil {
@@ -685,6 +698,7 @@ func TestSave(t *testing.T) {
 	})
 
 	t.Run("fail to write file", func(t *testing.T) {
+		requireUnixModeBits(t)
 		readOnlyDir := filepath.Join(testDir, "readonly_write")
 		err := os.MkdirAll(readOnlyDir, 0500)
 		if err != nil {
@@ -705,14 +719,9 @@ func TestSave(t *testing.T) {
 }
 
 func TestGetJSONData(t *testing.T) {
-	pwd, err := os.Getwd()
+	buf, err := os.ReadFile(filepath.Join("..", "..", "testdata", "parser-json.json"))
 	if err != nil {
-		t.Errorf("TestGetJSONData() error = %v", err)
-	}
-
-	buf, err := os.ReadFile(path.Join(pwd, "../../testdata/parser-json.json"))
-	if err != nil {
-		t.Errorf("TestGetJSONData() error = %v", err)
+		t.Fatal(err)
 	}
 
 	tests := []struct {

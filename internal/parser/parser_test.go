@@ -18,7 +18,7 @@ package parser_test
 
 import (
 	"os"
-	"path"
+	"path/filepath"
 	"reflect"
 	"testing"
 
@@ -27,26 +27,21 @@ import (
 	Parser "github.com/soulteary/ssh-config/v3/internal/parser"
 )
 
+func readFixture(t *testing.T, name string) []byte {
+	t.Helper()
+	data, err := os.ReadFile(filepath.Join("..", "..", "testdata", name))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return data
+}
+
 func TestProcess(t *testing.T) {
-	pwd, err := os.Getwd()
-	if err != nil {
-		t.Errorf("TestProcess() error = %v", err)
-	}
+	jsonContent := readFixture(t, "main-test.json")
 
-	jsonContent, err := os.ReadFile(path.Join(pwd, "../../testdata/main-test.json"))
-	if err != nil {
-		t.Errorf("TestProcess() error = %v", err)
-	}
+	sshContent := readFixture(t, "main-test.cfg")
 
-	sshContent, err := os.ReadFile(path.Join(pwd, "../../testdata/main-test.cfg"))
-	if err != nil {
-		t.Errorf("TestProcess() error = %v", err)
-	}
-
-	yamlContent, err := os.ReadFile(path.Join(pwd, "../../testdata/main-test.yaml"))
-	if err != nil {
-		t.Errorf("TestProcess() error = %v", err)
-	}
+	yamlContent := readFixture(t, "main-test.yaml")
 
 	tests := []struct {
 		name     string
