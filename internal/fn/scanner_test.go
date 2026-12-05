@@ -18,14 +18,12 @@ package fn_test
 
 import (
 	"bytes"
-	"fmt"
 	"io"
 	"os"
 	"path/filepath"
 	"reflect"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/soulteary/ssh-config/v3/internal/fn"
 )
@@ -209,44 +207,21 @@ func TestReadSSHConfigsErrors(t *testing.T) {
 		t.Error("Expected error for non-existent path, got nil")
 	}
 
-	// Test case 2: Single file with read error
-	tmpfile, err := os.CreateTemp("", "ssh_config_test")
-	if err != nil {
-		t.Fatalf("Failed to create temp file: %v", err)
-	}
-	defer os.Remove(tmpfile.Name())
+	t.Run("unreadable single file", func(t *testing.T) {
+		requireUnixModeBits(t)
+		path := filepath.Join(t.TempDir(), "config")
+		if err := os.WriteFile(path, []byte("Host example"), 0000); err != nil {
+			t.Fatal(err)
+		}
+		config, err := fn.ReadSSHConfigs(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(config.Configs) != 0 {
+			t.Fatalf("expected the unreadable file to be skipped, got %d configs", len(config.Configs))
+		}
+	})
 
-	// Write some invalid content and change permissions to make it unreadable
-	err = os.WriteFile(tmpfile.Name(), []byte("invalid content"), 0000)
-	if err != nil {
-		t.Fatalf("Failed to write temp file: %v", err)
-	}
-
-	_, err = fn.ReadSSHConfigs(tmpfile.Name())
-	if err != nil {
-		t.Error("Expected nil error for unreadable file(skip), got error")
-	}
-
-	// Test case 3: Directory with permission error
-	dir, err := os.MkdirTemp("", "ssh_test_error")
-	if err != nil {
-		t.Fatalf("Failed to create temp directory: %v", err)
-	}
-	defer os.RemoveAll(dir)
-
-	// Create a subdirectory with no permissions
-	noPermDir := filepath.Join(dir, "no_perm")
-	if err := os.Mkdir(noPermDir, 0000); err != nil {
-		t.Fatalf("Failed to create no-permission directory: %v", err)
-	}
-
-	// Try to read configs from the directory
-	_, err = fn.ReadSSHConfigs(dir)
-	if err == nil {
-		t.Error("Expected error for directory with permission error, got nil")
-	}
-
-	// Test case 4: Invalid config file
 	validDir, err := os.MkdirTemp("", "ssh_test_valid")
 	if err != nil {
 		t.Fatalf("Failed to create temp directory: %v", err)
@@ -271,6 +246,7 @@ func TestReadSSHConfigsErrors(t *testing.T) {
 }
 
 func TestReadSSHConfigs_Walk_InaccessibleDirectory(t *testing.T) {
+	requireUnixModeBits(t)
 	tempDir, err := os.MkdirTemp("", "ssh-config-inaccessible")
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
@@ -296,6 +272,7 @@ func TestReadSSHConfigs_Walk_InaccessibleDirectory(t *testing.T) {
 }
 
 func TestReadSSHConfigs_Walk_UnreadableFile(t *testing.T) {
+	requireUnixModeBits(t)
 	tempDir, err := os.MkdirTemp("", "ssh-config-unreadable")
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
@@ -323,51 +300,6 @@ func TestReadSSHConfigs_Walk_UnreadableFile(t *testing.T) {
 	if len(cfg.Configs) != 0 {
 		t.Fatalf("Expected unreadable file to be skipped, got %d configs", len(cfg.Configs))
 	}
-}
-
-func TestReadSSHConfigs_Walk_ErrorPropagation(t *testing.T) {
-	attempts := 0
-	for attempts < 10 {
-		tempDir, err := os.MkdirTemp("", "ssh-config-walk-error")
-		if err != nil {
-			t.Fatalf("Failed to create temp dir: %v", err)
-		}
-
-		// Use enough subdirs so that filepath.Walk takes longer than the removal delay,
-		// making it likely that RemoveAll runs mid-walk and triggers an error.
-		for i := 0; i < 1500; i++ {
-			subdir := filepath.Join(tempDir, fmt.Sprintf("dir_%04d", i))
-			if err := os.MkdirAll(subdir, 0755); err != nil {
-				t.Fatalf("Failed to create subdir: %v", err)
-			}
-			configPath := filepath.Join(subdir, "config")
-			content := fmt.Sprintf("Host host-%d\n  HostName example.com\n", i)
-			if err := os.WriteFile(configPath, []byte(content), 0600); err != nil {
-				t.Fatalf("Failed to write config file: %v", err)
-			}
-		}
-
-		errCh := make(chan struct{})
-		go func(path string) {
-			time.Sleep(2 * time.Millisecond)
-			os.RemoveAll(path)
-			close(errCh)
-		}(tempDir)
-
-		_, err = fn.ReadSSHConfigs(tempDir)
-		<-errCh
-
-		if err != nil {
-			if strings.Contains(err.Error(), "failed to walk directory") {
-				return
-			}
-		}
-
-		os.RemoveAll(tempDir)
-		attempts++
-	}
-
-	t.Fatal("expected error propagation from filepath.Walk")
 }
 
 func TestReadSSHConfigs_Walk(t *testing.T) {

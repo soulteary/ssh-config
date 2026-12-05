@@ -1,0 +1,2 @@
+# The legacy YAML-to-SSH test compares the generated LF output byte for byte.
+testdata/main-test.cfg text eol=lf

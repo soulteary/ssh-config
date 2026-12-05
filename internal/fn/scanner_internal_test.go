@@ -28,3 +28,24 @@ func TestReadSingleConfigScannerErrorInternal(t *testing.T) {
 		t.Fatalf("Expected nil result when scanner error occurs, got: %v", result)
 	}
 }
+
+func TestReadSSHConfigsWalkError(t *testing.T) {
+	dir := t.TempDir()
+	originalStat := stat
+	t.Cleanup(func() { stat = originalStat })
+	stat = func(path string) (os.FileInfo, error) {
+		info, err := originalStat(path)
+		if err == nil && path == dir {
+			// Remove the directory after the initial stat, just before Walk opens it.
+			if err := os.Remove(dir); err != nil {
+				t.Fatal(err)
+			}
+		}
+		return info, err
+	}
+
+	_, err := ReadSSHConfigs(dir)
+	if err == nil || !strings.Contains(err.Error(), "failed to walk directory") {
+		t.Fatalf("ReadSSHConfigs() error = %v, want a directory walk error", err)
+	}
+}
