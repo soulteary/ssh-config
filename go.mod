@@ -1,6 +1,6 @@
 module github.com/soulteary/ssh-config/v3
 
-go 1.27.4
+go 1.27.5
 
 require (
 	gopkg.in/yaml.v2 v2.4.0
