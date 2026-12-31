@@ -11,8 +11,8 @@
 
 | Check | Score |
 | ----- | ----- |
-| gofmt | 100% |
 | go_vet | 100% |
+| gofmt | 100% |
 | gocyclo | 80% |
 | ineffassign | 100% |
 | license | 100% |
@@ -22,33 +22,33 @@
 
 ### gocyclo
 
-- `internal/parser/parser_test.go`
-  - Line 39: cyclomatic complexity 16 for function TestProcess
-- `integration/docs_test.go`
-  - Line 98: cyclomatic complexity 16 for function matchingMarkdownDelimiter
-- `pkg/sshconfig/include.go`
-  - Line 118: cyclomatic complexity 36 for function (*DocumentGraph).resolveFile
-- `main.go`
-  - Line 60: cyclomatic complexity 28 for function Run
-- `internal/fn/scanner_test.go`
-  - Line 305: cyclomatic complexity 20 for function TestReadSSHConfigs_Walk
-- `internal/parser/yaml.go`
-  - Line 151: cyclomatic complexity 19 for function GroupYAMLConfigStrict
-- `pkg/sshconfig/validate.go`
-  - Line 40: cyclomatic complexity 16 for function (*Document).Validate
-- `internal/parser/ssh.go`
-  - Line 53: cyclomatic complexity 24 for function groupFromTokens
-  - Line 280: cyclomatic complexity 22 for function ParseSSHConfig
-- `internal/fn/fn_test.go`
-  - Line 474: cyclomatic complexity 23 for function TestGetPathContent
 - `pkg/sshconfig/schema.go`
   - Line 170: cyclomatic complexity 20 for function (Schema).Validate
 - `pkg/sshconfig/parser.go`
   - Line 93: cyclomatic complexity 20 for function parseArguments
+- `internal/fn/scanner_test.go`
+  - Line 305: cyclomatic complexity 20 for function TestReadSSHConfigs_Walk
+- `internal/parser/yaml.go`
+  - Line 151: cyclomatic complexity 19 for function GroupYAMLConfigStrict
+- `integration/docs_test.go`
+  - Line 98: cyclomatic complexity 16 for function matchingMarkdownDelimiter
+- `main.go`
+  - Line 60: cyclomatic complexity 28 for function Run
+- `internal/parser/ssh.go`
+  - Line 53: cyclomatic complexity 24 for function groupFromTokens
+  - Line 280: cyclomatic complexity 22 for function ParseSSHConfig
 - `internal/parser/lossless.go`
   - Line 96: cyclomatic complexity 20 for function classifyStructuredInput
 - `internal/fn/scanner.go`
   - Line 163: cyclomatic complexity 17 for function readSSHConfigs
+- `pkg/sshconfig/validate.go`
+  - Line 40: cyclomatic complexity 16 for function (*Document).Validate
+- `internal/parser/parser_test.go`
+  - Line 39: cyclomatic complexity 16 for function TestProcess
+- `pkg/sshconfig/include.go`
+  - Line 118: cyclomatic complexity 36 for function (*DocumentGraph).resolveFile
+- `internal/fn/fn_test.go`
+  - Line 474: cyclomatic complexity 23 for function TestGetPathContent
 
 ---
 
