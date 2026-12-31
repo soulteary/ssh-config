@@ -87,19 +87,19 @@ jobs:
       - name: Scan dependencies
         shell: bash
         run: |
-          go install golang.org/x/vuln/cmd/govulncheck@v1.10.0
+          go install golang.org/x/vuln/cmd/govulncheck@v1.11.0
           govulncheck ./...
 
       - name: Check GoReleaser configuration
         uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7
         with:
-          version: "v2.20.3"
+          version: "v2.20.7"
           args: check
 
       - name: Build release snapshot
         uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7
         with:
-          version: "v2.20.3"
+          version: "v2.20.7"
           args: release --snapshot --clean
 
       - name: Smoke-test candidate container

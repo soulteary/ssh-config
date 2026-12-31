@@ -128,7 +128,7 @@ jobs:
           "${RUNNER_TEMP}/ssh-config" -version
 
       - name: Install govulncheck
-        run: go install golang.org/x/vuln/cmd/govulncheck@v1.10.0
+        run: go install golang.org/x/vuln/cmd/govulncheck@v1.11.0
 
       - name: Scan dependencies
         run: govulncheck ./...
@@ -155,7 +155,7 @@ jobs:
       - name: Check GoReleaser configuration
         uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7
         with:
-          version: "v2.20.3"
+          version: "v2.20.7"
           args: check --config ${{ steps.goreleaser-config.outputs.path || '.goreleaser.yaml' }}
 
       - name: Login to Docker Hub
@@ -177,7 +177,7 @@ jobs:
         if: github.event_name == 'workflow_dispatch' && steps.release.outputs.publish != 'true'
         uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7
         with:
-          version: "v2.20.3"
+          version: "v2.20.7"
           args: release --snapshot --clean
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -200,7 +200,7 @@ jobs:
         uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7
         if: success() && steps.release.outputs.publish == 'true'
         with:
-          version: "v2.20.3"
+          version: "v2.20.7"
           args: ${{ steps.release-notes.outputs.args }} --config ${{ steps.goreleaser-config.outputs.path }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

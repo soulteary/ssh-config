@@ -2,4 +2,4 @@
 
 ## Build requirements
 
-Source builds require Go 1.27.2 or later.
+Source builds require Go 1.27.5 or later.
